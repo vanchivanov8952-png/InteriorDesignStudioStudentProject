@@ -1,0 +1,18 @@
+{
+  "model_id": "model_20260604_232502",
+  "model_name": "Анализ тренда платежей",
+  "model_type": "polynomial",
+  "parameters": {
+    "slope": 459.00733468760353,
+    "intercept": 123812.30921913178,
+    "r_squared": 0.005209134734203036,
+    "data_points": 30
+  },
+  "analysis_summary": {
+    "r_squared": 0.005209134734203036,
+    "trend_direction": "Умеренный рост 📈",
+    "data_points": 30,
+    "growth_rate": -14.88091485729021
+  },
+  "saved_at": "2026-06-05T02:25:03.385547"
+}

@@ -1,0 +1,97 @@
+{% extends 'webAppPatterns/base.html' %}
+
+{% block title %}Результаты BPMN - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Результаты выполнения BPMN процесса
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- Информация о проекте -->
+                <div class="alert alert-info">
+                    <h4><i class="fas fa-project-diagram"></i> {{ project.title }}</h4>
+                    <p class="mb-0">
+                        <strong>Статус проекта:</strong>
+                        <span class="badge bg-success">{{ project.get_status_display }}</span>
+                    </p>
+                </div>
+
+                <!-- Прогресс выполнения -->
+                <div class="mb-4">
+                    <label class="fw-bold">Прогресс выполнения:</label>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: {{ status_info.progress }}%;"
+                             aria-valuenow="{{ status_info.progress }}"
+                             aria-valuemin="0" aria-valuemax="100">
+                            {{ status_info.progress|floatformat:0 }}%
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        Выполнено задач: {{ status_info.tasks_completed }} из {{ status_info.tasks_total }}
+                    </small>
+                </div>
+
+                <!-- Список задач -->
+                <h4><i class="fas fa-tasks"></i> Выполненные задачи:</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Задача</th>
+                                <th>Описание</th>
+                                <th>Статус</th>
+                                <th>Исполнитель</th>
+                                <th>Дата завершения</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr class="{% if task.status == 'COMPLETED' %}table-success{% endif %}">
+                                <td>{{ forloop.counter }}</td>
+                                <td><strong>{{ task.name }}</strong></td>
+                                <td>{{ task.description }}</td>
+                                <td>
+                                    <span class="badge
+                                        {% if task.status == 'COMPLETED' %}bg-success
+                                        {% elif task.status == 'IN_PROGRESS' %}bg-warning
+                                        {% elif task.status == 'REJECTED' %}bg-danger
+                                        {% elif task.status == 'APPROVED' %}bg-info
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ task.get_status_display|default:task.status }}
+                                    </span>
+                                </td>
+                                <td>{{ task.assigned_to|default:"-" }}</td>
+                                <td>{{ task.completed_at|date:"d.m.Y H:i:s"|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">
+                                    <i class="fas fa-inbox"></i> Нет выполненных задач
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <a href="{% url 'webAppPatterns:select_project' %}" class="btn btn-primary">
+                        <i class="fas fa-folder-open"></i> Выбрать другой проект
+                    </a>
+                    <button onclick="window.print()" class="btn btn-secondary">
+                        <i class="fas fa-print"></i> Печать отчета
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

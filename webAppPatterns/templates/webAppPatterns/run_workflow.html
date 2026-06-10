@@ -1,0 +1,78 @@
+{% extends 'webAppPatterns/base.html' %}
+
+{% block title %}Запуск BPMN - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-play-circle"></i> Запуск BPMN процесса
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> Информация о проекте:</h5>
+                    <p class="mb-1"><strong>Название:</strong> {{ project.title }}</p>
+                    <p class="mb-1"><strong>Клиент:</strong> {{ project.client.full_name|default:"Не указан" }}</p>
+                    <p class="mb-1"><strong>Дизайнер:</strong> {{ project.designer.full_name|default:"Не назначен" }}</p>
+                    <p class="mb-0"><strong>Бюджет:</strong> {{ project.budget }} руб.</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-cogs"></i> Выберите тип workflow:
+                        </label>
+
+                        <div class="row">
+                            {% for value, label in workflow_types %}
+                            <div class="col-md-6 mb-2">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio"
+                                                   name="workflow_type" id="{{ value }}"
+                                                   value="{{ value }}"
+                                                   {% if forloop.first %}checked{% endif %}>
+                                            <label class="form-check-label" for="{{ value }}">
+                                                <strong>{{ label }}</strong>
+                                            </label>
+                                            <p class="small text-muted mt-2 mb-0">
+                                                {% if value == 'full' %}
+                                                    Полный цикл: сбор требований, концепция, планировка, согласование, оплата, контроль качества
+                                                {% else %}
+                                                    Ускоренный режим: минимальный бриф, типовые решения, быстрая оплата
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Внимание:</strong> Запуск процесса может занять некоторое время.
+                        Пожалуйста, не закрывайте страницу до завершения выполнения.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-play"></i> Запустить BPMN процесс
+                        </button>
+                        <a href="{% url 'webAppPatterns:select_project' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Вернуться к выбору проекта
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

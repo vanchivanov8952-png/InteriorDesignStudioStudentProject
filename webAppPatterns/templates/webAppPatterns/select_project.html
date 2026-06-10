@@ -1,0 +1,83 @@
+{% extends 'webAppPatterns/base.html' %}
+
+{% block title %}Выбор проекта - BPMN Workflow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-folder-open"></i> Выберите проект для BPMN процесса
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if projects %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название проекта</th>
+                                    <th>Клиент</th>
+                                    <th>Дизайнер</th>
+                                    <th>Статус</th>
+                                    <th>Бюджет</th>
+                                    <th>Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in projects %}
+                                <tr>
+                                    <td>{{ project.id }}</td>
+                                    <td><strong>{{ project.title }}</strong></td>
+                                    <td>{{ project.client.full_name|default:"Не указан" }}</td>
+                                    <td>{{ project.designer.full_name|default:"Не назначен" }}</td>
+                                    <td>
+                                        <span class="badge
+                                            {% if project.status == 'COMPLETED' %}bg-success
+                                            {% elif project.status == 'IN_PROGRESS' %}bg-primary
+                                            {% elif project.status == 'DRAFT' %}bg-secondary
+                                            {% else %}bg-info{% endif %}">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ project.budget }} руб.</td>
+                                    <td>
+                                        <a href="{% url 'run_workflow' project.id %}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fas fa-play"></i> Запустить
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Нет доступных проектов для выполнения BPMN процесса.
+                        <br><br>
+                        <a href="/admin/" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Создать проект в админке
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if projects %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Информация:</strong> Выберите проект из списка и нажмите "Запустить" для начала BPMN процесса.
+                    Процесс включает этапы: сбор требований → создание концепции → планировка → согласование → оплата → выполнение работ.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

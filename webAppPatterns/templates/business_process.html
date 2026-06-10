@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Бизнес-процесс Дизайн-студии</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background: #f4f4f4; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .header { border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .project-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .status-box { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .status-ok { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .task-list { list-style: none; padding: 0; }
+        .task-item { background: #f9f9f9; border-left: 4px solid #007bff; margin-bottom: 10px; padding: 10px; }
+        .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+        .log { margin-top: 20px; background: #e9ecef; padding: 10px; border-radius: 4px; }
+        .log pre { margin: 0; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Управление бизнес-процессом</h1>
+            <p hidden="hidden">URL: http://127.0.0.1:8000/business/</p>
+        </div>
+
+        <div class="project-info">
+            <div>
+                <strong>Проект:</strong> {{ project.title }}<br>
+                <strong>Клиент:</strong> {{ project.client.full_name }}<br>
+                <strong>Дизайнер:</strong> {{ project.designer.full_name }}
+            </div>
+            <div>
+                <span class="badge badge-info">Статус: {{ project.get_status_display }}</span>
+            </div>
+        </div>
+
+        {% if process_status %}
+            <div class="status-box {% if 'успешно' in process_status %}status-ok{% else %}status-error{% endif %}">
+                {{ process_status }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="start_workflow">
+            <button type="submit" class="btn">Запустить процесс (Шаблонный метод)</button>
+        </form>
+
+        <hr>
+
+        <h3>Журнал задач (Tasks)</h3>
+        {% if tasks %}
+            <ul class="task-list">
+                {% for task in tasks %}
+                    <li class="task-item">
+                        <strong>{{ task.title }}</strong> ({{ task.get_status_display }})<br>
+                        <small>{{ task.description }}</small><br>
+                        <small>Исполнитель: {{ task.assigned_to.full_name|default:"Не назначен" }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Задачи не созданы. Нажмите "Запустить процесс".</p>
+        {% endif %}
+
+        <h3>Сообщения (Logs)</h3>
+        <div class="log">
+            {% for msg in messages %}
+                <pre>[{{ msg.sent_at|date:"H:i:s" }}] <strong>{{ msg.sender_type }}:</strong> {{ msg.text }}</pre>
+            {% empty %}
+                <pre>Нет сообщений.</pre>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
